@@ -47,6 +47,7 @@ ElevenLabs. Last updated: 2026-11-30.
 - Topics: **emotional choice + real money logic**, big numbers, "sweet/nutritious" script. Generic "how X works" and solar were rejected as boring.
 - Words: say **"xotiralar"** not "rasm", **"investitsiya"** not "kofe-shop".
 - **Deliver one file with music** (no separate no-music version).
+- **Study references frame-by-frame, apply their principles** (see §8). Ask the user for screen recordings; Instagram links alone are not readable.
 - Keep replies short; user prefers simple English or Uzbek.
 - Ask before spending credits on new paid generations unless the user already asked to generate.
 
@@ -115,3 +116,57 @@ its `isnet-general-use` model from GitHub on first use).
 Solar-panel reel (rejected as boring) and the first wedding drafts lived only in the
 session scratchpad and are gone; the approach evolved: dark neon → Swiss editorial →
 poster collage with stock → Uzbek AI images → motion engine → new script (current).
+
+---
+
+## 8. Motion-design principles (learned from reference reel `DgVwS1YIUu7`, 2026-11-30)
+
+The user shared a screen recording of a reel titled roughly **"Stop expecting professional
+animations from Claude using a basic prompt"**. It explains *why AI-made motion looks amateur*,
+which is exactly the feedback the user keeps giving ("it's like a presentation").
+Text below is reconstructed from its captions (audio not heard) — treat wording as approximate.
+
+**Claim of the reel:** Claude defaults to **linear** motion. It does not use different **easing
+curves**, **animation pacing**, **slow-down** (slow-in/slow-out), **follow-through & overlap**,
+**anticipation**, **offset** (stagger), or **seamless transitions**. Pro vs amateur = how
+*detailed the prompt* is. So: always spell these out and apply them in code.
+
+What each scene of that reel demonstrated visually (use as a checklist):
+| Principle | Shown as | How to do it in `index.html` |
+|---|---|---|
+| Linear vs easing | straight line vs S-curves labelled ease-in, ease-out, ease-in-out, **overshoot** | Never use `t` directly. Use a bezier/ease set (see snippet). Overshoot for pops/entrances (`easeOutBack`). |
+| Pacing | keyframe diamonds on a line, uneven spacing | Vary speed: fast action, then long settle. Don't give every element the same duration. |
+| Slow down | dot decelerating along a line | Camera/drift moves use `easeInOutCubic`; arrive slowly. |
+| Follow-through & overlap | wave line whose tail lags the dot | Secondary parts (shadow, text, rings, hair/cloth) trail the main object by 3–6 frames and keep moving after it stops. |
+| Anticipation | coil compresses/winds up **before** it launches | Before a big move, go 3–6% the other way for ~0.15 s (squash, pull back), then fire. |
+| Offset (stagger) | row of bars, each one starting later, amplitude decaying | `delay = i*0.06`, optional decaying amplitude. Never animate a group in unison. |
+| Seamless transitions | one continuous line/dot passing through three cards, shapes morphing (circle→square→triangle) | Match-cut: the red circle of scene N becomes the red circle of scene N+1; keep one **persistent thread element** (a red dot/line) that travels across scenes. Avoid hard cuts. |
+| Amateur vs professional curve | jagged line vs smooth S-curve | Smooth velocity everywhere; no sudden stops. |
+
+Easing helpers to add/keep (JS):
+```js
+const easeInOutCubic=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const easeOutBack=(x,c=1.70158)=>{x-=1;return 1+x*x*((c+1)*x+c)};   // overshoot
+const easeOutExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const spring=(x,k=7,w=10)=>x<=0?0:1-Math.exp(-k*x)*Math.cos(w*x);   // follow-through wobble
+const stagger=(t,i,step=.06,dur=.6)=>(t-i*step)/dur;                // offset
+```
+
+Audit of the current engine vs. these rules (TODO next session):
+- ✅ already: spring entrances, expo easing, blur-resolve text, stagger on some words, wipe transitions.
+- ❌ missing: **anticipation** before entrances/transitions; **follow-through** on secondary layers
+  (shadows, rings, QR, text lag the subject); **offset** on groups (photos, bars, labels all enter
+  together); **uneven pacing** (every scene paces the same); **match-cut / shared element**
+  transitions (we use generic slide/zoom/whip).
+- Idea: a persistent **red dot** that travels between scenes and "becomes" the next scene's red
+  circle (ties to the red-circle poster style the user likes).
+
+Style notes of that reel (optional alternative look, *not* the user's chosen style): glowing white
+neon line-art on pure black, one bright dot moving along every path as the "protagonist", tiny
+lowercase sans caption bottom-left with word-by-word blur-in, small labels under each icon.
+**User's chosen target style stays the "miracle studios" poster collage** (sections 2 and 7).
+
+**Prompt checklist to reuse whenever animating (copy into the task):**
+"Use easing curves (never linear), overshoot on pops, anticipation before big moves,
+follow-through/overlap on secondary elements, staggered offsets on groups, uneven pacing with
+slow settles, and seamless match-cut transitions with one persistent thread element."
