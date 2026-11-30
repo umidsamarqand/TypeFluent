@@ -1,5 +1,10 @@
 # Reel Studio — session notes (read this first)
 
+> **MANDATORY: read `MOTION.md` (same folder) before writing any animation code.**
+> It defines the motion rules every reel must follow (easing, pacing, anticipation,
+> follow-through, offset, seamless transitions). It applies to every topic and style and is
+> not tied to any previous video. Sections below are project notes; MOTION.md is the law.
+
 Instagram Reels for an **Uzbek audience**, made fully with code: Claude writes the
 animation (HTML canvas), renders it with headless Chromium + ffmpeg, voice via
 ElevenLabs. Last updated: 2026-11-30.
@@ -119,7 +124,9 @@ poster collage with stock → Uzbek AI images → motion engine → new script (
 
 ---
 
-## 8. Motion-design principles (learned from reference reel `DgVwS1YIUu7`, 2026-11-30)
+## 8. Where the motion rules came from (reference reel `DgVwS1YIUu7`, 2026-11-30)
+
+**The actual rules live in `MOTION.md`.** This section is only the origin story and an audit.
 
 The user shared a screen recording of a reel titled roughly **"Stop expecting professional
 animations from Claude using a basic prompt"**. It explains *why AI-made motion looks amateur*,
